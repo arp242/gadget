@@ -402,13 +402,19 @@ func ParseUA(uaHeader string) UserAgent {
 			case strings.HasPrefix(s, "Chrome/"):
 				// EdgeHTML identifies as Chrome, even though it's not.
 				for _, s2 := range p.products {
+					// Support both legacy Edge ("Edge/") and Chromium Edge ("Edg/").
 					if strings.HasPrefix(s2, "Edge/") {
-						v := maxVersion(after(s2, 5), 1, false)
-						if len(v) > 0 && v[0] == '1' {
-							ua.BrowserName = "Edge"
-							ua.BrowserVersion = v
-						}
-						break bloop
+					    v := maxVersion(after(s2, 5), 1, false)
+					    ua.BrowserName = "Edge"
+					    ua.BrowserVersion = v
+					    break bloop
+					}
+			 
+					if strings.HasPrefix(s2, "Edg/") {
+					    v := maxVersion(after(s2, 4), 1, false)
+					    ua.BrowserName = "Edge"
+					    ua.BrowserVersion = v
+					    break bloop
 					}
 				}
 
